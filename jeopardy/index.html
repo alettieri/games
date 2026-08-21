@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Jeopardy Board</title>
+  <style>
+    :root {
+      --j-blue: #071f8f;
+      --j-blue-dark: #03145f;
+      --j-gold: #ffd84d;
+      --j-white: #ffffff;
+      --j-black: #02040c;
+      --panel: #111827;
+      --panel-2: #1f2937;
+      --border: #374151;
+      --muted: #9ca3af;
+      --text: #f9fafb;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      min-height: 100%;
+      background: var(--j-black);
+      color: var(--j-white);
+      font-family: Arial, Helvetica, sans-serif;
+    }
+
+    body { min-height: 100vh; }
+    button, input, textarea { font: inherit; }
+    button { cursor: pointer; }
+
+    .app {
+      min-height: 100vh;
+      padding: 10px;
+      background: var(--j-black);
+    }
+
+    .toolbar {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .toolbar button,
+    .config-actions button,
+    .clue-actions button {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 14px;
+      background: #111827;
+      color: #fff;
+    }
+
+    .toolbar button:hover,
+    .config-actions button:hover,
+    .clue-actions button:hover {
+      background: #1f2937;
+    }
+
+    .board {
+      display: grid;
+      gap: 7px;
+      width: 100%;
+    }
+
+    .category,
+    .clue,
+    .used-clue {
+      background: linear-gradient(180deg, var(--j-blue) 0%, var(--j-blue-dark) 100%);
+      border: 2px solid #0d2fb7;
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,.06);
+      min-width: 0;
+    }
+
+    .category {
+      min-height: 105px;
+      padding: 10px 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      color: var(--j-white);
+      font-family: Impact, Haettenschweiler, "Arial Narrow Bold", sans-serif;
+      font-size: clamp(.72rem, 1.55vw, 1.35rem);
+      line-height: 1.05;
+      letter-spacing: .03em;
+      text-transform: uppercase;
+      text-shadow: 2px 2px 0 rgba(0,0,0,.8);
+    }
+
+    .clue,
+    .used-clue {
+      min-height: 104px;
+    }
+
+    .clue {
+      width: 100%;
+      color: var(--j-gold);
+      font-family: Impact, Haettenschweiler, "Arial Narrow Bold", sans-serif;
+      font-size: clamp(1.25rem, 3vw, 2.4rem);
+      letter-spacing: .02em;
+      text-shadow: 3px 3px 0 rgba(0,0,0,.9);
+    }
+
+    .clue:hover {
+      filter: brightness(1.14);
+    }
+
+    .used-clue {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      filter: brightness(.55);
+    }
+
+    .reset-tile {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid rgba(255,255,255,.45);
+      background: rgba(255,255,255,.12);
+      color: rgba(255,255,255,.78);
+      font-size: 18px;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      opacity: .7;
+      transition: opacity .15s ease, background .15s ease, transform .15s ease;
+    }
+
+    .reset-tile:hover {
+      opacity: 1;
+      background: rgba(255,255,255,.2);
+      transform: scale(1.05);
+    }
+
+    .reset-tile:focus-visible {
+      outline: 2px solid #fff;
+      outline-offset: 2px;
+    }
+
+    .config-panel {
+      max-width: 1100px;
+      margin: 0 auto;
+      color: var(--text);
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+    }
+
+    .config-header,
+    .category-header,
+    .config-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .config-header {
+      justify-content: space-between;
+      margin-bottom: 18px;
+    }
+
+    .config-header h2 {
+      margin: 0 0 4px;
+    }
+
+    .config-header p,
+    .status {
+      color: var(--muted);
+      margin: 0;
+      font-size: .9rem;
+    }
+
+    .category-editor {
+      border-top: 1px solid var(--border);
+      padding-top: 16px;
+      margin-top: 16px;
+    }
+
+    .category-name {
+      flex: 1;
+      min-width: 220px;
+    }
+
+    .clue-editor {
+      display: grid;
+      grid-template-columns: 110px 1fr 1fr auto;
+      gap: 8px;
+      margin-top: 10px;
+      align-items: start;
+    }
+
+    input, textarea {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--panel-2);
+      color: var(--text);
+      padding: 10px;
+    }
+
+    textarea { resize: vertical; }
+
+    .danger {
+      border: 1px solid #6b2730 !important;
+    }
+
+    .json-area {
+      margin-top: 22px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+    }
+
+    .json-area label {
+      display: block;
+      margin-bottom: 7px;
+      font-weight: 600;
+    }
+
+    .hidden { display: none !important; }
+
+    .overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: #02040c;
+    }
+
+    .clue-view {
+      width: min(1100px, 100%);
+      min-height: min(70vh, 650px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 40px;
+      background: linear-gradient(180deg, var(--j-blue) 0%, var(--j-blue-dark) 100%);
+      border: 4px solid #0d2fb7;
+    }
+
+    .clue-category {
+      color: #fff;
+      font-family: Impact, Haettenschweiler, "Arial Narrow Bold", sans-serif;
+      font-size: 1.1rem;
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      opacity: .9;
+    }
+
+    .clue-value {
+      margin-top: 8px;
+      color: var(--j-gold);
+      font-family: Impact, Haettenschweiler, "Arial Narrow Bold", sans-serif;
+      font-size: 1.6rem;
+    }
+
+    .clue-text,
+    .answer-text {
+      max-width: 900px;
+      margin-top: 40px;
+      color: #fff;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(1.7rem, 4vw, 3.2rem);
+      line-height: 1.3;
+      text-shadow: 2px 2px 0 rgba(0,0,0,.75);
+    }
+
+    .answer-box {
+      margin-top: 32px;
+      padding: 18px 24px;
+      border: 2px solid rgba(255,255,255,.45);
+      background: rgba(0,0,0,.14);
+    }
+
+    .answer-label {
+      opacity: .8;
+      text-transform: uppercase;
+      letter-spacing: .05em;
+      font-size: .85rem;
+    }
+
+    .answer-text {
+      margin-top: 8px;
+      font-size: clamp(1.45rem, 3.2vw, 2.5rem);
+    }
+
+    .clue-actions {
+      display: flex;
+      gap: 12px;
+      margin-top: 30px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    @media (max-width: 760px) {
+      .clue-editor {
+        grid-template-columns: 1fr;
+      }
+      .category { min-height: 76px; }
+      .clue, .used-clue { min-height: 72px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <div class="toolbar">
+      <button id="configureBtn" type="button">Configure</button>
+    </div>
+
+    <section id="boardWrap">
+      <div id="board" class="board" aria-label="Jeopardy board"></div>
+    </section>
+
+    <section id="configPanel" class="config-panel hidden">
+      <div class="config-header">
+        <div>
+          <h2>Configure Board</h2>
+          <p>Changes are saved automatically in this browser.</p>
+        </div>
+        <div class="config-actions">
+          <button id="addCategoryBtn" type="button">+ Category</button>
+          <button id="doneBtn" type="button">Done</button>
+        </div>
+      </div>
+
+      <div id="editor"></div>
+
+      <div class="json-area">
+        <label for="jsonBox">Game JSON</label>
+        <textarea id="jsonBox" rows="8"></textarea>
+        <div class="config-actions" style="margin-top:10px">
+          <button id="showJsonBtn" type="button">Show JSON</button>
+          <button id="loadJsonBtn" type="button">Load JSON</button>
+          <button id="resetAllBtn" type="button">Reset all answered tiles</button>
+        </div>
+        <p id="status" class="status" aria-live="polite" style="margin-top:8px"></p>
+      </div>
+    </section>
+
+    <div id="clueOverlay" class="overlay hidden">
+      <section class="clue-view" role="dialog" aria-modal="true" aria-labelledby="clueQuestion">
+        <div id="clueCategory" class="clue-category"></div>
+        <div id="clueValue" class="clue-value"></div>
+        <div id="clueQuestion" class="clue-text"></div>
+
+        <div id="answerBox" class="answer-box hidden">
+          <div class="answer-label">Correct response</div>
+          <div id="clueAnswer" class="answer-text"></div>
+        </div>
+
+        <div class="clue-actions">
+          <button id="revealBtn" type="button">Reveal Answer</button>
+          <button id="closeClueBtn" type="button">Back to Board</button>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    (() => {
+      const STORAGE_KEY = "configurable-jeopardy-game-v1";
+
+      const defaultGame = {
+        categories: [
+          {
+            name: "Science",
+            clues: [
+              { value: 200, question: "This planet is known as the Red Planet.", answer: "What is Mars?", used: false },
+              { value: 400, question: "Water freezes at this temperature in Celsius.", answer: "What is 0 degrees?", used: false },
+              { value: 600, question: "This force keeps planets in orbit.", answer: "What is gravity?", used: false },
+              { value: 800, question: "The chemical symbol O stands for this element.", answer: "What is oxygen?", used: false },
+              { value: 1000, question: "This organ pumps blood through the body.", answer: "What is the heart?", used: false }
+            ]
+          },
+          {
+            name: "History",
+            clues: [
+              { value: 200, question: "This civilization built the pyramids at Giza.", answer: "Who were the ancient Egyptians?", used: false },
+              { value: 400, question: "The Declaration of Independence was adopted in this year.", answer: "What is 1776?", used: false },
+              { value: 600, question: "This city was buried by Mount Vesuvius.", answer: "What is Pompeii?", used: false },
+              { value: 800, question: "This 1215 document limited the English king's power.", answer: "What is the Magna Carta?", used: false },
+              { value: 1000, question: "Mansa Musa ruled this West African empire.", answer: "What is the Mali Empire?", used: false }
+            ]
+          },
+          {
+            name: "Movies",
+            clues: [
+              { value: 200, question: "Simba is the hero of this Disney movie.", answer: "What is The Lion King?", used: false },
+              { value: 400, question: "This wizard attends Hogwarts.", answer: "Who is Harry Potter?", used: false },
+              { value: 600, question: "This Star Wars character says, 'I am your father.'", answer: "Who is Darth Vader?", used: false },
+              { value: 800, question: "This movie features a theme park filled with cloned dinosaurs.", answer: "What is Jurassic Park?", used: false },
+              { value: 1000, question: "This fictional archaeologist carries a whip and wears a fedora.", answer: "Who is Indiana Jones?", used: false }
+            ]
+          },
+          {
+            name: "Geography",
+            clues: [
+              { value: 200, question: "This is the largest ocean on Earth.", answer: "What is the Pacific Ocean?", used: false },
+              { value: 400, question: "Paris is the capital of this country.", answer: "What is France?", used: false },
+              { value: 600, question: "This river flows through Egypt.", answer: "What is the Nile?", used: false },
+              { value: 800, question: "Mount Everest borders Nepal and this country.", answer: "What is China?", used: false },
+              { value: 1000, question: "This is the world's largest island that is not a continent.", answer: "What is Greenland?", used: false }
+            ]
+          },
+          {
+            name: "Potpourri",
+            clues: [
+              { value: 200, question: "A standard guitar usually has this many strings.", answer: "What is six?", used: false },
+              { value: 400, question: "This sport uses the terms love, deuce, and ace.", answer: "What is tennis?", used: false },
+              { value: 600, question: "This author wrote Charlie and the Chocolate Factory.", answer: "Who is Roald Dahl?", used: false },
+              { value: 800, question: "CPU stands for this.", answer: "What is Central Processing Unit?", used: false },
+              { value: 1000, question: "This chess piece moves in an L shape.", answer: "What is the knight?", used: false }
+            ]
+          },
+          {
+            name: "Grab Bag",
+            clues: [
+              { value: 200, question: "This animal is the largest land mammal.", answer: "What is an elephant?", used: false },
+              { value: 400, question: "This instrument has 88 keys on a standard model.", answer: "What is a piano?", used: false },
+              { value: 600, question: "This language is primarily spoken in Brazil.", answer: "What is Portuguese?", used: false },
+              { value: 800, question: "This metal is represented by the symbol Au.", answer: "What is gold?", used: false },
+              { value: 1000, question: "This is the smallest prime number.", answer: "What is 2?", used: false }
+            ]
+          }
+        ]
+      };
+
+      let game = loadGame();
+      let active = null;
+
+      const board = document.getElementById("board");
+      const boardWrap = document.getElementById("boardWrap");
+      const configPanel = document.getElementById("configPanel");
+      const editor = document.getElementById("editor");
+      const jsonBox = document.getElementById("jsonBox");
+      const status = document.getElementById("status");
+      const clueOverlay = document.getElementById("clueOverlay");
+      const answerBox = document.getElementById("answerBox");
+      const revealBtn = document.getElementById("revealBtn");
+
+      function clone(value) {
+        return JSON.parse(JSON.stringify(value));
+      }
+
+      function loadGame() {
+        try {
+          const saved = localStorage.getItem(STORAGE_KEY);
+          if (!saved) return clone(defaultGame);
+          const parsed = JSON.parse(saved);
+          return parsed && Array.isArray(parsed.categories) ? parsed : clone(defaultGame);
+        } catch {
+          return clone(defaultGame);
+        }
+      }
+
+      function saveGame() {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(game));
+      }
+
+      function money(value) {
+        return "$" + Number(value || 0).toLocaleString();
+      }
+
+      function renderBoard() {
+        board.innerHTML = "";
+        const categories = game.categories || [];
+
+        if (!categories.length) {
+          board.style.gridTemplateColumns = "1fr";
+          const empty = document.createElement("div");
+          empty.className = "category";
+          empty.textContent = "Add a category";
+          board.appendChild(empty);
+          return;
+        }
+
+        board.style.gridTemplateColumns = `repeat(${categories.length}, minmax(0, 1fr))`;
+
+        categories.forEach(category => {
+          const header = document.createElement("div");
+          header.className = "category";
+          header.textContent = category.name || "Category";
+          board.appendChild(header);
+        });
+
+        const rows = Math.max(...categories.map(c => (c.clues || []).length), 0);
+
+        for (let rowIndex = 0; rowIndex < rows; rowIndex++) {
+          categories.forEach((category, categoryIndex) => {
+            const clue = category.clues?.[rowIndex];
+
+            if (!clue) {
+              const blank = document.createElement("div");
+              blank.className = "used-clue";
+              board.appendChild(blank);
+              return;
+            }
+
+            if (clue.used) {
+              const usedCell = document.createElement("div");
+              usedCell.className = "used-clue";
+
+              const resetButton = document.createElement("button");
+              resetButton.type = "button";
+              resetButton.className = "reset-tile";
+              resetButton.textContent = "↻";
+              resetButton.title = `Restore ${category.name} for ${money(clue.value)}`;
+              resetButton.setAttribute(
+                "aria-label",
+                `Restore ${category.name} clue for ${money(clue.value)}`
+              );
+
+              resetButton.addEventListener("click", () => {
+                clue.used = false;
+                saveGame();
+                renderBoard();
+              });
+
+              usedCell.appendChild(resetButton);
+              board.appendChild(usedCell);
+              return;
+            }
+
+            const tile = document.createElement("button");
+            tile.type = "button";
+            tile.className = "clue";
+            tile.textContent = money(clue.value);
+            tile.setAttribute(
+              "aria-label",
+              `${category.name} for ${money(clue.value)}`
+            );
+            tile.addEventListener("click", () => openClue(categoryIndex, rowIndex));
+            board.appendChild(tile);
+          });
+        }
+      }
+
+      function openClue(categoryIndex, clueIndex) {
+        active = { categoryIndex, clueIndex };
+        const category = game.categories[categoryIndex];
+        const clue = category.clues[clueIndex];
+
+        document.getElementById("clueCategory").textContent = category.name;
+        document.getElementById("clueValue").textContent = money(clue.value);
+        document.getElementById("clueQuestion").textContent = clue.question;
+        document.getElementById("clueAnswer").textContent = clue.answer;
+
+        answerBox.classList.add("hidden");
+        revealBtn.classList.remove("hidden");
+        clueOverlay.classList.remove("hidden");
+      }
+
+      function closeClue() {
+        if (active) {
+          const clue = game.categories[active.categoryIndex]?.clues?.[active.clueIndex];
+          if (clue) clue.used = true;
+        }
+
+        saveGame();
+        active = null;
+        clueOverlay.classList.add("hidden");
+        renderBoard();
+      }
+
+      function renderEditor() {
+        editor.innerHTML = "";
+
+        game.categories.forEach((category, categoryIndex) => {
+          const section = document.createElement("section");
+          section.className = "category-editor";
+
+          const header = document.createElement("div");
+          header.className = "category-header";
+
+          const categoryName = document.createElement("input");
+          categoryName.className = "category-name";
+          categoryName.value = category.name;
+          categoryName.setAttribute("aria-label", `Category ${categoryIndex + 1} name`);
+          categoryName.addEventListener("input", event => {
+            category.name = event.target.value;
+            saveGame();
+            renderBoard();
+          });
+
+          const addClue = document.createElement("button");
+          addClue.type = "button";
+          addClue.textContent = "+ Clue";
+          addClue.addEventListener("click", () => {
+            const max = category.clues.length
+              ? Math.max(...category.clues.map(c => Number(c.value) || 0))
+              : 0;
+
+            category.clues.push({
+              value: max + 200,
+              question: "",
+              answer: "",
+              used: false
+            });
+
+            saveGame();
+            renderEditor();
+            renderBoard();
+          });
+
+          const removeCategory = document.createElement("button");
+          removeCategory.type = "button";
+          removeCategory.textContent = "Remove";
+          removeCategory.className = "danger";
+          removeCategory.addEventListener("click", () => {
+            game.categories.splice(categoryIndex, 1);
+            saveGame();
+            renderEditor();
+            renderBoard();
+          });
+
+          header.append(categoryName, addClue, removeCategory);
+          section.appendChild(header);
+
+          category.clues.forEach((clue, clueIndex) => {
+            const row = document.createElement("div");
+            row.className = "clue-editor";
+
+            const value = document.createElement("input");
+            value.type = "number";
+            value.min = "0";
+            value.step = "100";
+            value.value = clue.value;
+            value.setAttribute("aria-label", `Value for clue ${clueIndex + 1}`);
+            value.addEventListener("input", event => {
+              clue.value = Number(event.target.value) || 0;
+              saveGame();
+              renderBoard();
+            });
+
+            const question = document.createElement("textarea");
+            question.rows = 2;
+            question.placeholder = "Clue";
+            question.value = clue.question;
+            question.setAttribute("aria-label", `Clue ${clueIndex + 1}`);
+            question.addEventListener("input", event => {
+              clue.question = event.target.value;
+              saveGame();
+            });
+
+            const answer = document.createElement("textarea");
+            answer.rows = 2;
+            answer.placeholder = "Correct response";
+            answer.value = clue.answer;
+            answer.setAttribute("aria-label", `Answer ${clueIndex + 1}`);
+            answer.addEventListener("input", event => {
+              clue.answer = event.target.value;
+              saveGame();
+            });
+
+            const remove = document.createElement("button");
+            remove.type = "button";
+            remove.textContent = "×";
+            remove.className = "danger";
+            remove.setAttribute("aria-label", `Remove clue ${clueIndex + 1}`);
+            remove.addEventListener("click", () => {
+              category.clues.splice(clueIndex, 1);
+              saveGame();
+              renderEditor();
+              renderBoard();
+            });
+
+            row.append(value, question, answer, remove);
+            section.appendChild(row);
+          });
+
+          editor.appendChild(section);
+        });
+      }
+
+      document.getElementById("configureBtn").addEventListener("click", () => {
+        boardWrap.classList.add("hidden");
+        document.getElementById("configureBtn").classList.add("hidden");
+        configPanel.classList.remove("hidden");
+        renderEditor();
+      });
+
+      document.getElementById("doneBtn").addEventListener("click", () => {
+        configPanel.classList.add("hidden");
+        boardWrap.classList.remove("hidden");
+        document.getElementById("configureBtn").classList.remove("hidden");
+        renderBoard();
+      });
+
+      document.getElementById("addCategoryBtn").addEventListener("click", () => {
+        game.categories.push({
+          name: `Category ${game.categories.length + 1}`,
+          clues: [200, 400, 600, 800, 1000].map(value => ({
+            value,
+            question: "",
+            answer: "",
+            used: false
+          }))
+        });
+
+        saveGame();
+        renderEditor();
+        renderBoard();
+      });
+
+      revealBtn.addEventListener("click", () => {
+        answerBox.classList.remove("hidden");
+        revealBtn.classList.add("hidden");
+      });
+
+      document.getElementById("closeClueBtn").addEventListener("click", closeClue);
+
+      document.getElementById("resetAllBtn").addEventListener("click", () => {
+        game.categories.forEach(category => {
+          category.clues.forEach(clue => {
+            clue.used = false;
+          });
+        });
+        saveGame();
+        renderBoard();
+        status.textContent = "All answered tiles have been restored.";
+      });
+
+      document.getElementById("showJsonBtn").addEventListener("click", () => {
+        jsonBox.value = JSON.stringify(game, null, 2);
+        status.textContent = "Current game configuration shown.";
+      });
+
+      document.getElementById("loadJsonBtn").addEventListener("click", () => {
+        try {
+          const parsed = JSON.parse(jsonBox.value);
+          if (!parsed || !Array.isArray(parsed.categories)) {
+            throw new Error("Invalid game format");
+          }
+
+          game = parsed;
+          saveGame();
+          renderEditor();
+          renderBoard();
+          status.textContent = "Game loaded.";
+        } catch {
+          status.textContent = "Could not load that JSON.";
+        }
+      });
+
+      document.addEventListener("keydown", event => {
+        if (event.key === "Escape" && !clueOverlay.classList.contains("hidden")) {
+          closeClue();
+        }
+      });
+
+      renderBoard();
+    })();
+  </script>
+</body>
+</html>

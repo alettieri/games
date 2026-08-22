@@ -55,7 +55,7 @@ The overlay uses this sequence:
 
 The configuration screen always shows category, clue, and correct-response fields for Final Jeopardy. It does not have an enable checkbox.
 
-**Reset Final Jeopardy** returns the stage to `category`. **Reset all answered tiles** also resets Final Jeopardy. Neither action asks for confirmation.
+**Reset Final Jeopardy** returns the stage to `category`. **Reset all game progress** resets both regular clues and Final Jeopardy. Neither action asks for confirmation.
 
 The built-in default game includes one sample Final Jeopardy clue. Existing browser data stays unchanged.
 

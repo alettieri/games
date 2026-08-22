@@ -17,3 +17,11 @@ This is a static site and can be hosted on GitHub Pages, Netlify, Vercel, S3, or
 - JSON import/export
 - Used-clue tracking
 - Per-tile reset button for restoring an answered clue
+- Optional Final Jeopardy category, clue, and correct response
+- Saved Final Jeopardy reveal progress
+
+## Final Jeopardy
+
+The configuration screen always shows the three Final Jeopardy fields. Leave all three fields empty if the game does not use Final Jeopardy.
+
+When Final Jeopardy is configured, its start button appears below the board. The host reveals the category, the clue, and the correct response in separate steps. The app saves the current step in browser storage and in exported JSON.

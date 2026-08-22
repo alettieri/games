@@ -47,7 +47,8 @@
 
     .toolbar button,
     .config-actions button,
-    .clue-actions button {
+    .clue-actions button,
+    .final-jeopardy-panel button {
       border: 1px solid var(--border);
       border-radius: 8px;
       padding: 9px 14px;
@@ -57,7 +58,8 @@
 
     .toolbar button:hover,
     .config-actions button:hover,
-    .clue-actions button:hover {
+    .clue-actions button:hover,
+    .final-jeopardy-panel button:hover {
       background: #1f2937;
     }
 
@@ -116,6 +118,34 @@
       align-items: center;
       justify-content: center;
       filter: brightness(.55);
+    }
+
+    .final-jeopardy-panel {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+      padding: 18px;
+      text-align: center;
+      background: linear-gradient(180deg, var(--j-blue) 0%, var(--j-blue-dark) 100%);
+      border: 2px solid #0d2fb7;
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,.06);
+    }
+
+    .final-jeopardy-title {
+      color: var(--j-gold);
+      font-family: Impact, Haettenschweiler, "Arial Narrow Bold", sans-serif;
+      font-size: 1.45rem;
+      letter-spacing: .05em;
+      text-transform: uppercase;
+      text-shadow: 2px 2px 0 rgba(0,0,0,.8);
+    }
+
+    .final-jeopardy-complete {
+      color: var(--j-white);
+      font-weight: 700;
     }
 
     .reset-tile {
@@ -197,6 +227,30 @@
       gap: 8px;
       margin-top: 10px;
       align-items: start;
+    }
+
+    .final-editor {
+      border-top: 1px solid var(--border);
+      padding-top: 18px;
+      margin-top: 22px;
+    }
+
+    .final-editor h3 {
+      margin: 0 0 4px;
+    }
+
+    .final-fields {
+      display: grid;
+      grid-template-columns: minmax(180px, .8fr) 1fr 1fr;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .final-field label {
+      display: block;
+      margin-bottom: 6px;
+      font-size: .9rem;
+      font-weight: 600;
     }
 
     input, textarea {
@@ -307,9 +361,11 @@
     }
 
     @media (max-width: 760px) {
-      .clue-editor {
+      .clue-editor,
+      .final-fields {
         grid-template-columns: 1fr;
       }
+      .clue-view { padding: 24px 16px; }
       .category { min-height: 76px; }
       .clue, .used-clue { min-height: 72px; }
     }
@@ -323,6 +379,12 @@
 
     <section id="boardWrap">
       <div id="board" class="board" aria-label="Jeopardy board"></div>
+      <section id="finalJeopardyPanel" class="final-jeopardy-panel hidden" aria-label="Final Jeopardy">
+        <div class="final-jeopardy-title">Final Jeopardy</div>
+        <button id="finalJeopardyBtn" type="button">Start Final Jeopardy</button>
+        <span id="finalJeopardyComplete" class="final-jeopardy-complete hidden">Complete</span>
+        <button id="resetFinalJeopardyBtn" class="hidden" type="button">Reset Final Jeopardy</button>
+      </section>
     </section>
 
     <section id="configPanel" class="config-panel hidden">
@@ -345,7 +407,7 @@
         <div class="config-actions" style="margin-top:10px">
           <button id="showJsonBtn" type="button">Show JSON</button>
           <button id="loadJsonBtn" type="button">Load JSON</button>
-          <button id="resetAllBtn" type="button">Reset all answered tiles</button>
+          <button id="resetAllBtn" type="button">Reset all game progress</button>
         </div>
         <p id="status" class="status" aria-live="polite" style="margin-top:8px"></p>
       </div>
@@ -373,6 +435,7 @@
   <script>
     (() => {
       const STORAGE_KEY = "configurable-jeopardy-game-v1";
+      const FINAL_STAGES = ["category", "clue", "response", "complete"];
 
       const defaultGame = {
         categories: [
@@ -436,7 +499,13 @@
               { value: 1000, question: "This is the smallest prime number.", answer: "What is 2?", used: false }
             ]
           }
-        ]
+        ],
+        finalJeopardy: {
+          category: "World Landmarks",
+          question: "This landmark was completed in Paris in 1889.",
+          answer: "What is the Eiffel Tower?",
+          stage: "category"
+        }
       };
 
       let game = loadGame();
@@ -451,17 +520,91 @@
       const clueOverlay = document.getElementById("clueOverlay");
       const answerBox = document.getElementById("answerBox");
       const revealBtn = document.getElementById("revealBtn");
+      const closeClueBtn = document.getElementById("closeClueBtn");
+      const finalJeopardyPanel = document.getElementById("finalJeopardyPanel");
+      const finalJeopardyBtn = document.getElementById("finalJeopardyBtn");
+      const finalJeopardyComplete = document.getElementById("finalJeopardyComplete");
+      const resetFinalJeopardyBtn = document.getElementById("resetFinalJeopardyBtn");
 
       function clone(value) {
         return JSON.parse(JSON.stringify(value));
+      }
+
+      function emptyFinalJeopardy() {
+        return {
+          category: "",
+          question: "",
+          answer: "",
+          stage: "category"
+        };
+      }
+
+      function finalJeopardyContentState(finalJeopardy) {
+        const values = [
+          finalJeopardy?.category,
+          finalJeopardy?.question,
+          finalJeopardy?.answer
+        ].map(value => typeof value === "string" ? value.trim() : "");
+        const filledCount = values.filter(Boolean).length;
+
+        return {
+          empty: filledCount === 0,
+          complete: filledCount === values.length,
+          partial: filledCount > 0 && filledCount < values.length
+        };
+      }
+
+      function normalizeFinalJeopardy(value, strict = false) {
+        if (value == null) return emptyFinalJeopardy();
+
+        if (typeof value !== "object" || Array.isArray(value)) {
+          if (strict) throw new Error("Invalid Final Jeopardy data.");
+          return emptyFinalJeopardy();
+        }
+
+        const contentFields = ["category", "question", "answer"];
+        if (strict && contentFields.some(field => (
+          value[field] !== undefined && typeof value[field] !== "string"
+        ))) {
+          throw new Error("Invalid Final Jeopardy data.");
+        }
+
+        if (strict && value.stage !== undefined && !FINAL_STAGES.includes(value.stage)) {
+          throw new Error("Invalid Final Jeopardy stage.");
+        }
+
+        const normalized = {
+          category: typeof value.category === "string" ? value.category : "",
+          question: typeof value.question === "string" ? value.question : "",
+          answer: typeof value.answer === "string" ? value.answer : "",
+          stage: FINAL_STAGES.includes(value.stage) ? value.stage : "category"
+        };
+
+        if (strict && finalJeopardyContentState(normalized).partial) {
+          throw new Error("Final Jeopardy needs a category, clue, and correct response.");
+        }
+
+        return normalized;
+      }
+
+      function normalizeGame(value, strictFinalJeopardy = false) {
+        if (!value || !Array.isArray(value.categories)) {
+          throw new Error("Invalid game format.");
+        }
+
+        const normalized = clone(value);
+        normalized.finalJeopardy = normalizeFinalJeopardy(
+          value.finalJeopardy,
+          strictFinalJeopardy
+        );
+        return normalized;
       }
 
       function loadGame() {
         try {
           const saved = localStorage.getItem(STORAGE_KEY);
           if (!saved) return clone(defaultGame);
-          const parsed = JSON.parse(saved);
-          return parsed && Array.isArray(parsed.categories) ? parsed : clone(defaultGame);
+          return normalizeGame(JSON.parse(saved));
         } catch {
           return clone(defaultGame);
         }
@@ -475,8 +618,28 @@
         return "$" + Number(value || 0).toLocaleString();
       }
 
+      function renderFinalJeopardyPanel() {
+        const finalJeopardy = game.finalJeopardy;
+        const contentState = finalJeopardyContentState(finalJeopardy);
+
+        if (!contentState.complete) {
+          finalJeopardyPanel.classList.add("hidden");
+          return;
+        }
+
+        const isComplete = finalJeopardy.stage === "complete";
+        finalJeopardyPanel.classList.remove("hidden");
+        finalJeopardyBtn.classList.toggle("hidden", isComplete);
+        finalJeopardyComplete.classList.toggle("hidden", !isComplete);
+        resetFinalJeopardyBtn.classList.toggle("hidden", !isComplete);
+        finalJeopardyBtn.textContent = finalJeopardy.stage === "category"
+          ? "Start Final Jeopardy"
+          : "Resume Final Jeopardy";
+      }
+
       function renderBoard() {
         board.innerHTML = "";
+        renderFinalJeopardyPanel();
         const categories = game.categories || [];
 
         if (!categories.length) {
@@ -550,30 +713,160 @@
       }
 
       function openClue(categoryIndex, clueIndex) {
-        active = { categoryIndex, clueIndex };
+        active = { type: "clue", categoryIndex, clueIndex };
         const category = game.categories[categoryIndex];
         const clue = category.clues[clueIndex];
 
         document.getElementById("clueCategory").textContent = category.name;
         document.getElementById("clueValue").textContent = money(clue.value);
+        document.getElementById("clueValue").classList.remove("hidden");
         document.getElementById("clueQuestion").textContent = clue.question;
         document.getElementById("clueAnswer").textContent = clue.answer;
 
         answerBox.classList.add("hidden");
         revealBtn.classList.remove("hidden");
+        revealBtn.textContent = "Reveal Answer";
         clueOverlay.classList.remove("hidden");
+        revealBtn.focus();
+      }
+
+      function renderFinalJeopardyOverlay() {
+        const finalJeopardy = game.finalJeopardy;
+        const isCategoryStage = finalJeopardy.stage === "category";
+        const isResponseStage = finalJeopardy.stage === "response";
+        const clueValue = document.getElementById("clueValue");
+
+        document.getElementById("clueCategory").textContent = isCategoryStage
+          ? "Final Jeopardy"
+          : finalJeopardy.category;
+        clueValue.textContent = "Final Jeopardy";
+        clueValue.classList.toggle("hidden", isCategoryStage);
+        document.getElementById("clueQuestion").textContent = isCategoryStage
+          ? finalJeopardy.category
+          : finalJeopardy.question;
+        document.getElementById("clueAnswer").textContent = finalJeopardy.answer;
+
+        answerBox.classList.toggle("hidden", !isResponseStage);
+        revealBtn.classList.toggle("hidden", isResponseStage);
+        revealBtn.textContent = isCategoryStage ? "Reveal Clue" : "Reveal Response";
+
+        if (isResponseStage) {
+          closeClueBtn.focus();
+        } else {
+          revealBtn.focus();
+        }
+      }
+
+      function openFinalJeopardy() {
+        const contentState = finalJeopardyContentState(game.finalJeopardy);
+        if (!contentState.complete || game.finalJeopardy.stage === "complete") return;
+
+        active = { type: "finalJeopardy" };
+        clueOverlay.classList.remove("hidden");
+        renderFinalJeopardyOverlay();
       }
 
       function closeClue() {
-        if (active) {
+        const wasFinalJeopardy = active?.type === "finalJeopardy";
+
+        if (active?.type === "clue") {
           const clue = game.categories[active.categoryIndex]?.clues?.[active.clueIndex];
           if (clue) clue.used = true;
+        }
+
+        if (wasFinalJeopardy && game.finalJeopardy.stage === "response") {
+          game.finalJeopardy.stage = "complete";
         }
 
         saveGame();
         active = null;
         clueOverlay.classList.add("hidden");
         renderBoard();
+
+        if (wasFinalJeopardy) {
+          const returnButton = game.finalJeopardy.stage === "complete"
+            ? resetFinalJeopardyBtn
+            : finalJeopardyBtn;
+          returnButton.focus();
+        }
+      }
+
+      function validateFinalJeopardyConfiguration(showError = false) {
+        const contentState = finalJeopardyContentState(game.finalJeopardy);
+        const message = document.getElementById("finalJeopardyStatus");
+
+        if (!contentState.partial) {
+          if (message) message.textContent = "";
+          return true;
+        }
+
+        if (showError && message) {
+          message.textContent = "Enter a category, clue, and correct response, or clear all three fields.";
+          const missingField = ["category", "question", "answer"].find(field => (
+            !game.finalJeopardy[field].trim()
+          ));
+          editor.querySelector(`[data-final-field="${missingField}"]`)?.focus();
+        }
+
+        return false;
+      }
+
+      function renderFinalJeopardyEditor() {
+        const section = document.createElement("section");
+        section.className = "final-editor";
+
+        const heading = document.createElement("h3");
+        heading.textContent = "Final Jeopardy";
+
+        const description = document.createElement("p");
+        description.className = "status";
+        description.textContent = "Complete all three fields, or leave all three fields empty.";
+
+        const fields = document.createElement("div");
+        fields.className = "final-fields";
+
+        [
+          { key: "category", label: "Category", rows: 0 },
+          { key: "question", label: "Clue", rows: 3 },
+          { key: "answer", label: "Correct response", rows: 3 }
+        ].forEach(field => {
+          const wrapper = document.createElement("div");
+          wrapper.className = "final-field";
+
+          const label = document.createElement("label");
+          label.htmlFor = `final-${field.key}`;
+          label.textContent = field.label;
+
+          const control = field.rows
+            ? document.createElement("textarea")
+            : document.createElement("input");
+          control.id = `final-${field.key}`;
+          control.dataset.finalField = field.key;
+          control.value = game.finalJeopardy[field.key];
+          if (field.rows) control.rows = field.rows;
+
+          control.addEventListener("input", event => {
+            if (game.finalJeopardy[field.key] !== event.target.value) {
+              game.finalJeopardy[field.key] = event.target.value;
+              game.finalJeopardy.stage = "category";
+              saveGame();
+              renderBoard();
+            }
+            validateFinalJeopardyConfiguration(false);
+          });
+
+          wrapper.append(label, control);
+          fields.appendChild(wrapper);
+        });
+
+        const message = document.createElement("p");
+        message.id = "finalJeopardyStatus";
+        message.className = "status";
+        message.setAttribute("aria-live", "polite");
+        message.style.marginTop = "8px";
+
+        section.append(heading, description, fields, message);
+        editor.appendChild(section);
       }
 
       function renderEditor() {
@@ -684,6 +977,8 @@
 
           editor.appendChild(section);
         });
+
+        renderFinalJeopardyEditor();
       }
 
       document.getElementById("configureBtn").addEventListener("click", () => {
@@ -694,6 +989,8 @@
       });
 
       document.getElementById("doneBtn").addEventListener("click", () => {
+        if (!validateFinalJeopardyConfiguration(true)) return;
+
         configPanel.classList.add("hidden");
         boardWrap.classList.remove("hidden");
         document.getElementById("configureBtn").classList.remove("hidden");
@@ -717,11 +1014,29 @@
       });
 
       revealBtn.addEventListener("click", () => {
+        if (active?.type === "finalJeopardy") {
+          game.finalJeopardy.stage = game.finalJeopardy.stage === "category"
+            ? "clue"
+            : "response";
+          saveGame();
+          renderFinalJeopardyOverlay();
+          return;
+        }
+
         answerBox.classList.remove("hidden");
         revealBtn.classList.add("hidden");
       });
 
-      document.getElementById("closeClueBtn").addEventListener("click", closeClue);
+      closeClueBtn.addEventListener("click", closeClue);
+
+      finalJeopardyBtn.addEventListener("click", openFinalJeopardy);
+
+      resetFinalJeopardyBtn.addEventListener("click", () => {
+        game.finalJeopardy.stage = "category";
+        saveGame();
+        renderBoard();
+        finalJeopardyBtn.focus();
+      });
 
       document.getElementById("resetAllBtn").addEventListener("click", () => {
         game.categories.forEach(category => {
@@ -729,30 +1044,31 @@
             clue.used = false;
           });
         });
+        game.finalJeopardy.stage = "category";
         saveGame();
         renderBoard();
-        status.textContent = "All answered tiles have been restored.";
+        status.textContent = "All answered tiles and Final Jeopardy have been reset.";
       });
 
       document.getElementById("showJsonBtn").addEventListener("click", () => {
+        if (!validateFinalJeopardyConfiguration(true)) {
+          status.textContent = "Complete or clear the Final Jeopardy fields before showing JSON.";
+          return;
+        }
+
         jsonBox.value = JSON.stringify(game, null, 2);
         status.textContent = "Current game configuration shown.";
       });
 
       document.getElementById("loadJsonBtn").addEventListener("click", () => {
         try {
-          const parsed = JSON.parse(jsonBox.value);
-          if (!parsed || !Array.isArray(parsed.categories)) {
-            throw new Error("Invalid game format");
-          }
-
-          game = parsed;
+          game = normalizeGame(JSON.parse(jsonBox.value), true);
           saveGame();
           renderEditor();
           renderBoard();
           status.textContent = "Game loaded.";
-        } catch {
-          status.textContent = "Could not load that JSON.";
+        } catch (error) {
+          status.textContent = error.message || "Could not load that JSON.";
         }
       });
 

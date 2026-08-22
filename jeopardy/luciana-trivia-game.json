@@ -1,0 +1,185 @@
+{
+  "categories": [
+    {
+      "name": "School Daze",
+      "clues": [
+        {
+          "value": 100,
+          "question": "What is Luciana's favorite fruit?",
+          "answer": "Mango",
+          "used": false
+        },
+        {
+          "value": 200,
+          "question": "What is the name of Luciana's preschool?",
+          "answer": "La Plazita",
+          "used": false
+        },
+        {
+          "value": 300,
+          "question": "What specific activity does Luciana do after school right now?",
+          "answer": "Tap and jazz dance",
+          "used": false
+        },
+        {
+          "value": 400,
+          "question": "Name one of Luciana's electives at school right now.",
+          "answer": "Orchestra or choir",
+          "used": false
+        },
+        {
+          "value": 500,
+          "question": "What is the name of Luciana's favorite teacher or favorite classroom this year?",
+          "answer": "Mr. Ramirez or Science",
+          "used": false
+        }
+      ]
+    },
+    {
+      "name": "Memory Lane",
+      "clues": [
+        {
+          "value": 100,
+          "question": "What was the name of Luciana's absolute favorite stuffy as a little kid?",
+          "answer": "Bunicles",
+          "used": false
+        },
+        {
+          "value": 200,
+          "question": "Name the funny small dolls that Luciana loved to play with as a child. She even had a camper for them.",
+          "answer": "LOL dolls",
+          "used": false
+        },
+        {
+          "value": 300,
+          "question": "Name one Halloween costume that Luciana wore when she was 5 or younger.",
+          "answer": "Surfer, duck, Amelia Earhart, Officer Hops, Ice Princess, or angel",
+          "used": false
+        },
+        {
+          "value": 400,
+          "question": "Name one of Luciana's favorite TV shows as a small child.",
+          "answer": "Oomi Zoomi, Sunny Day, or another answer that Luciana approves",
+          "used": false
+        },
+        {
+          "value": 500,
+          "question": "What is Luciana's favorite family vacation of all time?",
+          "answer": "The Mexico and Legoland vacation",
+          "used": false
+        }
+      ]
+    },
+    {
+      "name": "Home Life",
+      "clues": [
+        {
+          "value": 100,
+          "question": "What is Luciana's favorite Friday afternoon YouTube watch?",
+          "answer": "Moriah Elizabeth",
+          "used": false
+        },
+        {
+          "value": 200,
+          "question": "What is one of Luciana's favorite restaurants?",
+          "answer": "Pearl Thai, Aung Maylika, or Fuji Sushi",
+          "used": false
+        },
+        {
+          "value": 300,
+          "question": "What household chore does Luciana dislike doing the most?",
+          "answer": "Cleaning her room",
+          "used": false
+        },
+        {
+          "value": 400,
+          "question": "Name one role that Luciana has played in a musical or play.",
+          "answer": "Ariel, Young Fiona, Willy Wonka, or Veruca Salt",
+          "used": false
+        },
+        {
+          "value": 500,
+          "question": "Name one of Luciana's favorite board or card games.",
+          "answer": "Clue, Blank Slate, or Uno",
+          "used": false
+        }
+      ]
+    },
+    {
+      "name": "Current Favorites",
+      "clues": [
+        {
+          "value": 100,
+          "question": "What is one of Luciana's favorite ice cream flavors?",
+          "answer": "Chocolate, salted caramel, or mango",
+          "used": false
+        },
+        {
+          "value": 200,
+          "question": "Name one musical artist or group that Luciana listens to on repeat right now.",
+          "answer": "Olivia Rodrigo, Benson Boone, or Ariana Grande",
+          "used": false
+        },
+        {
+          "value": 300,
+          "question": "Name one of Luciana's favorite movies or shows to rewatch when she is bored.",
+          "answer": "Grey's Anatomy or any documentary",
+          "used": false
+        },
+        {
+          "value": 400,
+          "question": "If Luciana gets a $25 gift card, name a store where she would spend it.",
+          "answer": "Sephora, Amazon, or Five Below",
+          "used": false
+        },
+        {
+          "value": 500,
+          "question": "Name both of Luciana's absolute favorite animals of all time.",
+          "answer": "Horses and dogs",
+          "used": false
+        }
+      ]
+    },
+    {
+      "name": "Wildcard & Dreams",
+      "clues": [
+        {
+          "value": 100,
+          "question": "If Luciana could travel anywhere in the world on vacation tomorrow, where would she go?",
+          "answer": "Paris, France",
+          "used": false
+        },
+        {
+          "value": 200,
+          "question": "What superpower would Luciana pick if she could have one?",
+          "answer": "Time travel",
+          "used": false
+        },
+        {
+          "value": 300,
+          "question": "What career or job does Luciana currently think sounds coolest for when she grows up?",
+          "answer": "Teacher or actress",
+          "used": false
+        },
+        {
+          "value": 400,
+          "question": "If Luciana could instantly master any skill or talent overnight without practicing, what would it be?",
+          "answer": "Tumbling or acrobatics",
+          "used": false
+        },
+        {
+          "value": 500,
+          "question": "How many kids does Luciana want?",
+          "answer": "2",
+          "used": false
+        }
+      ]
+    }
+  ],
+  "finalJeopardy": {
+    "category": "Turning 12",
+    "question": "What is Luciana's middle name, and how do you spell it correctly? You get an extra 500 points for the correct spelling.",
+    "answer": "Terese",
+    "stage": "category"
+  }
+}

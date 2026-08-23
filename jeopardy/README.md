@@ -14,11 +14,20 @@ This is a static site and can be hosted on GitHub Pages, Netlify, Vercel, S3, or
 
 - Configurable categories, clues, answers, and values
 - Browser-local game persistence
-- JSON import/export
+- JSON loading from a public URL
+- JSON file download
 - Used-clue tracking
 - Per-tile reset button for restoring an answered clue
 - Optional Final Jeopardy category, clue, and correct response
 - Saved Final Jeopardy reveal progress
+
+## JSON files
+
+The configuration screen loads a compatible game from a public HTTP or HTTPS URL. If the app uses HTTPS, the JSON URL must also use HTTPS. The remote server must allow browser requests through Cross-Origin Resource Sharing, or CORS. A JSON file on the same GitHub Pages site works without a cross-origin request.
+
+The app remembers the last URL. A page reload restores the saved game and progress without fetching the URL again. Select **Load from URL** to fetch a newer copy.
+
+Select **Download JSON** to save the current game as `jeopardy-game.json`.
 
 ## Final Jeopardy
 

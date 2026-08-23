@@ -402,11 +402,18 @@
       <div id="editor"></div>
 
       <div class="json-area">
-        <label for="jsonBox">Game JSON</label>
-        <textarea id="jsonBox" rows="8"></textarea>
+        <label for="jsonUrl">Game JSON URL</label>
+        <input
+          id="jsonUrl"
+          type="url"
+          inputmode="url"
+          autocomplete="url"
+          spellcheck="false"
+          placeholder="https://example.com/jeopardy-game.json"
+        />
         <div class="config-actions" style="margin-top:10px">
-          <button id="showJsonBtn" type="button">Show JSON</button>
-          <button id="loadJsonBtn" type="button">Load JSON</button>
+          <button id="loadJsonBtn" type="button">Load from URL</button>
+          <button id="downloadJsonBtn" type="button">Download JSON</button>
           <button id="resetAllBtn" type="button">Reset all game progress</button>
         </div>
         <p id="status" class="status" aria-live="polite" style="margin-top:8px"></p>
@@ -435,6 +442,7 @@
   <script>
     (() => {
       const STORAGE_KEY = "configurable-jeopardy-game-v1";
+      const JSON_URL_STORAGE_KEY = "configurable-jeopardy-game-url-v1";
       const FINAL_STAGES = ["category", "clue", "response", "complete"];
 
       const defaultGame = {
@@ -515,7 +523,8 @@
       const boardWrap = document.getElementById("boardWrap");
       const configPanel = document.getElementById("configPanel");
       const editor = document.getElementById("editor");
-      const jsonBox = document.getElementById("jsonBox");
+      const jsonUrl = document.getElementById("jsonUrl");
+      const loadJsonBtn = document.getElementById("loadJsonBtn");
       const status = document.getElementById("status");
       const clueOverlay = document.getElementById("clueOverlay");
       const answerBox = document.getElementById("answerBox");
@@ -612,6 +621,40 @@
 
       function saveGame() {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(game));
+      }
+
+      function loadSavedJsonUrl() {
+        try {
+          return localStorage.getItem(JSON_URL_STORAGE_KEY) || "";
+        } catch {
+          return "";
+        }
+      }
+
+      function saveJsonUrl(value) {
+        localStorage.setItem(JSON_URL_STORAGE_KEY, value);
+      }
+
+      function validateJsonUrl(value) {
+        const trimmedValue = value.trim();
+        if (!trimmedValue) throw new Error("Enter a game JSON URL.");
+
+        let parsedUrl;
+        try {
+          parsedUrl = new URL(trimmedValue);
+        } catch {
+          throw new Error("Enter a valid game JSON URL.");
+        }
+
+        if (!["http:", "https:"].includes(parsedUrl.protocol)) {
+          throw new Error("The game JSON URL must use HTTP or HTTPS.");
+        }
+
+        if (location.protocol === "https:" && parsedUrl.protocol !== "https:") {
+          throw new Error("The game JSON URL must use HTTPS on this page.");
+        }
+
+        return parsedUrl.href;
       }
 
       function money(value) {
@@ -1050,25 +1093,74 @@
         status.textContent = "All answered tiles and Final Jeopardy have been reset.";
       });
 
-      document.getElementById("showJsonBtn").addEventListener("click", () => {
+      jsonUrl.value = loadSavedJsonUrl();
+      jsonUrl.addEventListener("input", () => {
+        saveJsonUrl(jsonUrl.value);
+      });
+
+      document.getElementById("downloadJsonBtn").addEventListener("click", () => {
         if (!validateFinalJeopardyConfiguration(true)) {
-          status.textContent = "Complete or clear the Final Jeopardy fields before showing JSON.";
+          status.textContent = "Complete or clear the Final Jeopardy fields before downloading JSON.";
           return;
         }
 
-        jsonBox.value = JSON.stringify(game, null, 2);
-        status.textContent = "Current game configuration shown.";
+        const contents = JSON.stringify(game, null, 2) + "\n";
+        const blob = new Blob([contents], { type: "application/json" });
+        const downloadUrl = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = downloadUrl;
+        link.download = "jeopardy-game.json";
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        URL.revokeObjectURL(downloadUrl);
+        status.textContent = "Game JSON downloaded.";
       });
 
-      document.getElementById("loadJsonBtn").addEventListener("click", () => {
+      loadJsonBtn.addEventListener("click", async () => {
+        let sourceUrl;
         try {
-          game = normalizeGame(JSON.parse(jsonBox.value), true);
+          sourceUrl = validateJsonUrl(jsonUrl.value);
+        } catch (error) {
+          status.textContent = error.message;
+          jsonUrl.focus();
+          return;
+        }
+
+        loadJsonBtn.disabled = true;
+        status.textContent = "Loading game...";
+
+        try {
+          let response;
+          try {
+            response = await fetch(sourceUrl, { cache: "no-store" });
+          } catch {
+            throw new Error("Could not read that URL. Check the address and the server's browser access settings.");
+          }
+
+          if (!response.ok) {
+            throw new Error(`Could not load the game. The server returned ${response.status}.`);
+          }
+
+          let jsonValue;
+          try {
+            jsonValue = JSON.parse(await response.text());
+          } catch {
+            throw new Error("The URL did not return valid JSON.");
+          }
+
+          const loadedGame = normalizeGame(jsonValue, true);
+          game = loadedGame;
+          jsonUrl.value = sourceUrl;
+          saveJsonUrl(sourceUrl);
           saveGame();
           renderEditor();
           renderBoard();
-          status.textContent = "Game loaded.";
+          status.textContent = "Game loaded from URL.";
         } catch (error) {
           status.textContent = error.message || "Could not load that JSON.";
+        } finally {
+          loadJsonBtn.disabled = false;
         }
       });
 

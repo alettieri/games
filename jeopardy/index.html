@@ -763,12 +763,18 @@
         document.getElementById("clueCategory").textContent = category.name;
         document.getElementById("clueValue").textContent = money(clue.value);
         document.getElementById("clueValue").classList.remove("hidden");
-        document.getElementById("clueQuestion").textContent = clue.question;
+        active.dailyDoublePending = clue.dailyDouble === true;
+        document.getElementById("clueQuestion").textContent = active.dailyDoublePending
+          ? "DAILY DOUBLE!"
+          : clue.question;
+        if (active.dailyDoublePending) {
+          document.getElementById("clueValue").textContent = "Announce your wager";
+        }
         document.getElementById("clueAnswer").textContent = clue.answer;
 
         answerBox.classList.add("hidden");
         revealBtn.classList.remove("hidden");
-        revealBtn.textContent = "Reveal Answer";
+        revealBtn.textContent = active.dailyDoublePending ? "Reveal Clue" : "Reveal Answer";
         clueOverlay.classList.remove("hidden");
         revealBtn.focus();
       }
@@ -1014,7 +1020,19 @@
               renderBoard();
             });
 
-            row.append(value, question, answer, remove);
+            const dailyDoubleLabel = document.createElement("label");
+            const dailyDouble = document.createElement("input");
+            dailyDouble.type = "checkbox";
+            dailyDouble.style.width = "auto";
+            dailyDouble.checked = clue.dailyDouble === true;
+            dailyDouble.addEventListener("change", () => {
+              if (dailyDouble.checked) clue.dailyDouble = true;
+              else delete clue.dailyDouble;
+              saveGame();
+            });
+            dailyDoubleLabel.append(dailyDouble, " Daily Double");
+            dailyDoubleLabel.style.gridColumn = "1 / -1";
+            row.append(value, question, answer, remove, dailyDoubleLabel);
             section.appendChild(row);
           });
 
@@ -1063,6 +1081,15 @@
             : "response";
           saveGame();
           renderFinalJeopardyOverlay();
+          return;
+        }
+
+        if (active?.type === "clue" && active.dailyDoublePending) {
+          const clue = game.categories[active.categoryIndex].clues[active.clueIndex];
+          active.dailyDoublePending = false;
+          document.getElementById("clueQuestion").textContent = clue.question;
+          document.getElementById("clueValue").textContent = money(clue.value);
+          revealBtn.textContent = "Reveal Answer";
           return;
         }
 

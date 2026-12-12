@@ -33,19 +33,69 @@
     button { cursor: pointer; }
 
     .app {
-      min-height: 100vh;
+      height: 100vh;
+      height: 100dvh;
+      min-height: 520px;
+      display: flex;
+      flex-direction: column;
       padding: 10px;
       background: var(--j-black);
     }
 
-    .toolbar {
-      display: flex;
-      justify-content: flex-end;
-      gap: 8px;
-      margin-bottom: 10px;
+    .settings-button {
+      position: fixed;
+      right: 10px;
+      bottom: 10px;
+      z-index: 5;
+      width: 32px;
+      height: 32px;
+      padding: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 0;
+      border-radius: 50%;
+      background: rgba(255,255,255,.1);
+      color: #fff;
+      opacity: .35;
+      transition: opacity .15s ease, background .15s ease;
     }
 
-    .toolbar button,
+    .settings-button:hover,
+    .settings-button:focus-visible {
+      opacity: 1;
+      background: rgba(255,255,255,.2);
+    }
+
+    .settings-button:focus-visible {
+      outline: 2px solid #fff;
+      outline-offset: 2px;
+    }
+
+    .sound-button {
+      right: 50px;
+      z-index: 110;
+    }
+
+    .sound-button .icon-off,
+    .sound-button[aria-pressed="true"] .icon-on {
+      display: none;
+    }
+
+    .sound-button[aria-pressed="true"] .icon-off {
+      display: block;
+    }
+
+    .settings-button svg {
+      width: 18px;
+      height: 18px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
     .config-actions button,
     .clue-actions button,
     .final-jeopardy-panel button {
@@ -56,14 +106,22 @@
       color: #fff;
     }
 
-    .toolbar button:hover,
     .config-actions button:hover,
     .clue-actions button:hover,
     .final-jeopardy-panel button:hover {
       background: #1f2937;
     }
 
+    #boardWrap {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
     .board {
+      flex: 1;
+      min-height: 0;
       display: grid;
       gap: 7px;
       width: 100%;
@@ -76,34 +134,30 @@
       border: 2px solid #0d2fb7;
       box-shadow: inset 0 0 0 1px rgba(255,255,255,.06);
       min-width: 0;
+      width: calc(100% - 2px);
+      justify-self: center;
     }
 
     .category {
-      min-height: 105px;
-      padding: 10px 8px;
+      min-height: min(105px, 14vh);
+      padding: 6px 8px;
       display: flex;
       align-items: center;
       justify-content: center;
       text-align: center;
       color: var(--j-white);
       font-family: Impact, Haettenschweiler, "Arial Narrow Bold", sans-serif;
-      font-size: clamp(.72rem, 1.55vw, 1.35rem);
+      font-size: clamp(.8rem, min(1.9vw, 3vh), 1.7rem);
       line-height: 1.05;
       letter-spacing: .03em;
       text-transform: uppercase;
       text-shadow: 2px 2px 0 rgba(0,0,0,.8);
     }
 
-    .clue,
-    .used-clue {
-      min-height: 104px;
-    }
-
     .clue {
-      width: 100%;
       color: var(--j-gold);
       font-family: Impact, Haettenschweiler, "Arial Narrow Bold", sans-serif;
-      font-size: clamp(1.25rem, 3vw, 2.4rem);
+      font-size: clamp(1rem, min(3vw, 6vh), 2.4rem);
       letter-spacing: .02em;
       text-shadow: 3px 3px 0 rgba(0,0,0,.9);
     }
@@ -127,7 +181,7 @@
       gap: 14px;
       flex-wrap: wrap;
       margin-top: 10px;
-      padding: 18px;
+      padding: clamp(8px, 2vh, 18px);
       text-align: center;
       background: linear-gradient(180deg, var(--j-blue) 0%, var(--j-blue-dark) 100%);
       border: 2px solid #0d2fb7;
@@ -294,6 +348,7 @@
     }
 
     .clue-view {
+      position: relative;
       width: min(1100px, 100%);
       min-height: min(70vh, 650px);
       display: flex;
@@ -304,6 +359,28 @@
       padding: 40px;
       background: linear-gradient(180deg, var(--j-blue) 0%, var(--j-blue-dark) 100%);
       border: 4px solid #0d2fb7;
+    }
+
+    .clue-view.daily-double .clue-text {
+      color: var(--j-gold);
+      font-family: Impact, Haettenschweiler, "Arial Narrow Bold", sans-serif;
+      font-size: clamp(2.6rem, 9vw, 6.5rem);
+      letter-spacing: .06em;
+      text-shadow: 4px 4px 0 rgba(0,0,0,.85);
+    }
+
+    .dd-burst {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+
+    .dd-particle {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      line-height: 1;
+      opacity: 0;
     }
 
     .clue-category {
@@ -366,17 +443,11 @@
         grid-template-columns: 1fr;
       }
       .clue-view { padding: 24px 16px; }
-      .category { min-height: 76px; }
-      .clue, .used-clue { min-height: 72px; }
     }
   </style>
 </head>
 <body>
   <main class="app">
-    <div class="toolbar">
-      <button id="configureBtn" type="button">Configure</button>
-    </div>
-
     <section id="boardWrap">
       <div id="board" class="board" aria-label="Jeopardy board"></div>
       <section id="finalJeopardyPanel" class="final-jeopardy-panel hidden" aria-label="Final Jeopardy">
@@ -419,6 +490,24 @@
         <p id="status" class="status" aria-live="polite" style="margin-top:8px"></p>
       </div>
     </section>
+
+    <button id="soundBtn" class="settings-button sound-button" type="button" title="Mute sound" aria-label="Mute sound" aria-pressed="false">
+      <svg class="icon-on" viewBox="0 0 24 24" aria-hidden="true">
+        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+        <path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+      </svg>
+      <svg class="icon-off" viewBox="0 0 24 24" aria-hidden="true">
+        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+        <line x1="23" y1="9" x2="17" y2="15"></line>
+        <line x1="17" y1="9" x2="23" y2="15"></line>
+      </svg>
+    </button>
+    <button id="configureBtn" class="settings-button" type="button" title="Configure" aria-label="Configure">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="12" cy="12" r="3"></circle>
+        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+      </svg>
+    </button>
 
     <div id="clueOverlay" class="overlay hidden">
       <section class="clue-view" role="dialog" aria-modal="true" aria-labelledby="clueQuestion">
@@ -687,6 +776,7 @@
 
         if (!categories.length) {
           board.style.gridTemplateColumns = "1fr";
+        board.style.gridTemplateRows = "";
           const empty = document.createElement("div");
           empty.className = "category";
           empty.textContent = "Add a category";
@@ -704,6 +794,7 @@
         });
 
         const rows = Math.max(...categories.map(c => (c.clues || []).length), 0);
+        board.style.gridTemplateRows = `auto repeat(${rows}, minmax(40px, 1fr))`;
 
         for (let rowIndex = 0; rowIndex < rows; rowIndex++) {
           categories.forEach((category, categoryIndex) => {
@@ -749,13 +840,346 @@
               "aria-label",
               `${category.name} for ${money(clue.value)}`
             );
-            tile.addEventListener("click", () => openClue(categoryIndex, rowIndex));
+            tile.addEventListener("click", () => openClue(categoryIndex, rowIndex, tile));
             board.appendChild(tile);
           });
         }
       }
 
-      function openClue(categoryIndex, clueIndex) {
+      const MUTE_KEY = "configurable-jeopardy-muted-v1";
+
+      // Sound effects are synthesized with the Web Audio API, so no audio files are needed.
+      const sound = (() => {
+        const VOLUME = 0.6;
+        let ctx = null;
+        let master = null;
+        let noiseBuffer = null;
+        let thinkTimer = null;
+        let thinkGain = null;
+        let muted = false;
+
+        try {
+          muted = localStorage.getItem(MUTE_KEY) === "1";
+        } catch (error) {
+          muted = false;
+        }
+
+        function ensure() {
+          if (!ctx) {
+            const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+            if (!AudioContextClass) return false;
+            ctx = new AudioContextClass();
+            master = ctx.createGain();
+            master.gain.value = muted ? 0 : VOLUME;
+            master.connect(ctx.destination);
+          }
+          if (ctx.state === "suspended") ctx.resume();
+          return true;
+        }
+
+        function tone({ type = "sine", freq, end, start = 0, dur = 0.3, gain = 0.3, detune = 0, dest }) {
+          const t0 = ctx.currentTime + start;
+          const osc = ctx.createOscillator();
+          const amp = ctx.createGain();
+          osc.type = type;
+          osc.detune.value = detune;
+          osc.frequency.setValueAtTime(freq, t0);
+          if (end) osc.frequency.exponentialRampToValueAtTime(end, t0 + dur);
+          amp.gain.setValueAtTime(0.0001, t0);
+          amp.gain.exponentialRampToValueAtTime(gain, t0 + Math.min(0.02, dur / 4));
+          amp.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+          osc.connect(amp);
+          amp.connect(dest || master);
+          osc.start(t0);
+          osc.stop(t0 + dur + 0.05);
+        }
+
+        function noise({ start = 0, dur = 0.35, from = 300, to = 2500, gain = 0.25, q = 1.2, rise = false }) {
+          if (!noiseBuffer) {
+            noiseBuffer = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
+            const data = noiseBuffer.getChannelData(0);
+            for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+          }
+          const t0 = ctx.currentTime + start;
+          const source = ctx.createBufferSource();
+          const filter = ctx.createBiquadFilter();
+          const amp = ctx.createGain();
+          source.buffer = noiseBuffer;
+          filter.type = "bandpass";
+          filter.Q.value = q;
+          filter.frequency.setValueAtTime(from, t0);
+          filter.frequency.exponentialRampToValueAtTime(to, t0 + dur);
+          amp.gain.setValueAtTime(0.0001, t0);
+          amp.gain.exponentialRampToValueAtTime(gain, t0 + dur * (rise ? 0.95 : 0.3));
+          amp.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+          source.connect(filter);
+          filter.connect(amp);
+          amp.connect(master);
+          source.start(t0);
+          source.stop(t0 + dur + 0.05);
+        }
+
+        function safely(play) {
+          return (...args) => {
+            try {
+              if (ensure()) play(...args);
+            } catch (error) {
+              // Sound is optional. Never break the game because of audio.
+            }
+          };
+        }
+
+        const whoosh = safely(() => {
+          noise({ dur: 0.45, from: 250, to: 3000, gain: 0.22 });
+          tone({ freq: 140, end: 60, dur: 0.3, gain: 0.3 });
+        });
+
+        const blip = safely(() => {
+          tone({ freq: 880, end: 1320, dur: 0.09, gain: 0.15 });
+        });
+
+        const chime = safely(() => {
+          tone({ freq: 1318.5, dur: 1.2, gain: 0.25 });
+          tone({ freq: 2637, dur: 0.8, gain: 0.07 });
+          tone({ freq: 1760, start: 0.12, dur: 1.2, gain: 0.2 });
+        });
+
+        // Daily Double sting: reverse swell, deep boom, bright brass stab, harp-like run with echo, held chord.
+        const dailyDouble = safely(() => {
+          const hit = 0.45;
+
+          // Rising swell into the hit.
+          noise({ dur: hit, from: 400, to: 7000, gain: 0.18, q: 0.8, rise: true });
+
+          // Deep boom and crash.
+          tone({ freq: 90, end: 32, start: hit, dur: 1.0, gain: 0.7 });
+          noise({ start: hit, dur: 0.5, from: 2500, to: 250, gain: 0.3, q: 0.7 });
+
+          // Brass stab with an opening filter, then a held chord.
+          const brass = (freqs, start, dur, gain) => {
+            const t0 = ctx.currentTime + start;
+            const lp = ctx.createBiquadFilter();
+            lp.type = "lowpass";
+            lp.Q.value = 2;
+            lp.frequency.setValueAtTime(500, t0);
+            lp.frequency.exponentialRampToValueAtTime(3200, t0 + 0.12);
+            lp.frequency.exponentialRampToValueAtTime(900, t0 + dur);
+            lp.connect(master);
+            freqs.forEach(freq => {
+              [-7, 7].forEach(detune => {
+                tone({ type: "sawtooth", freq, start, dur, gain, detune, dest: lp });
+              });
+            });
+          };
+          brass([261.63, 392, 523.25, 659.25], hit, 0.55, 0.07);
+          brass([523.25, 659.25, 783.99, 1046.5], hit + 0.6, 1.2, 0.055);
+
+          // Harp-like run and sparkles through a short echo.
+          const echo = ctx.createDelay();
+          const feedback = ctx.createGain();
+          const bus = ctx.createGain();
+          echo.delayTime.value = 0.14;
+          feedback.gain.value = 0.4;
+          bus.connect(master);
+          bus.connect(echo);
+          echo.connect(feedback);
+          feedback.connect(echo);
+          echo.connect(master);
+          setTimeout(() => {
+            bus.disconnect();
+            echo.disconnect();
+            feedback.disconnect();
+          }, 5000);
+
+          const run = [523.25, 587.33, 659.25, 783.99, 880, 1046.5, 1174.66, 1318.5, 1568, 1760, 2093];
+          run.forEach((freq, i) => {
+            tone({ type: "triangle", freq, start: hit + 0.2 + i * 0.05, dur: 0.35, gain: 0.1, dest: bus });
+          });
+          for (let i = 0; i < 10; i++) {
+            tone({ freq: run[(i * 3) % run.length] * 2, start: 0.7 + i * 0.09, dur: 0.3, gain: 0.05, dest: bus });
+          }
+        });
+
+        // Original calm loop in C: C, Am, F, G. Four bars repeat until stopped.
+        const PROGRESSION = [
+          { bass: 130.81, arp: [261.63, 329.63, 392, 523.25] },
+          { bass: 110, arp: [220, 261.63, 329.63, 440] },
+          { bass: 87.31, arp: [174.61, 220, 261.63, 349.23] },
+          { bass: 98, arp: [196, 246.94, 293.66, 392] }
+        ];
+        const STEP = 0.3;
+        const PATTERN = [0, 1, 2, 3, 2, 1, 2, 1];
+        const BAR = STEP * PATTERN.length;
+        const LOOP = BAR * PROGRESSION.length;
+
+        function scheduleThinkLoop(offset) {
+          PROGRESSION.forEach((chord, bar) => {
+            const barStart = offset + bar * BAR;
+            [0, 4].forEach(step => {
+              tone({ freq: chord.bass, start: barStart + step * STEP, dur: STEP * 3.5, gain: 0.3, dest: thinkGain });
+            });
+            PATTERN.forEach((index, step) => {
+              tone({ type: "triangle", freq: chord.arp[index] * 2, start: barStart + step * STEP, dur: STEP * 1.4, gain: 0.14, dest: thinkGain });
+            });
+          });
+        }
+
+        const startThink = safely(() => {
+          if (thinkGain) return;
+          thinkGain = ctx.createGain();
+          thinkGain.gain.value = 0.7;
+          thinkGain.connect(master);
+
+          let nextStart = ctx.currentTime + 0.1;
+          const tick = () => {
+            if (!thinkGain) return;
+            scheduleThinkLoop(nextStart - ctx.currentTime);
+            nextStart += LOOP;
+            thinkTimer = setTimeout(tick, Math.max(100, (nextStart - ctx.currentTime - 0.5) * 1000));
+          };
+          tick();
+        });
+
+        function stopThink() {
+          if (thinkTimer) {
+            clearTimeout(thinkTimer);
+            thinkTimer = null;
+          }
+          if (!thinkGain) return;
+          const fading = thinkGain;
+          thinkGain = null;
+          fading.gain.setTargetAtTime(0, ctx.currentTime, 0.08);
+          setTimeout(() => fading.disconnect(), 600);
+        }
+
+        function setMuted(value) {
+          muted = value;
+          try {
+            localStorage.setItem(MUTE_KEY, muted ? "1" : "0");
+          } catch (error) {
+            // Ignore storage errors. The setting only lasts for this page view.
+          }
+          if (master) master.gain.setTargetAtTime(muted ? 0 : VOLUME, ctx.currentTime, 0.03);
+          if (!muted) blip();
+        }
+
+        return { whoosh, blip, chime, dailyDouble, startThink, stopThink, setMuted, isMuted: () => muted };
+      })();
+
+      function animateClueIn(originEl) {
+        if (!originEl || !clueOverlay.animate) return;
+        if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+        const view = clueOverlay.querySelector(".clue-view");
+        const from = originEl.getBoundingClientRect();
+        const to = view.getBoundingClientRect();
+        if (!to.width || !to.height || !from.width || !from.height) return;
+
+        const dx = (from.left + from.width / 2) - (to.left + to.width / 2);
+        const dy = (from.top + from.height / 2) - (to.top + to.height / 2);
+        const sx = from.width / to.width;
+        const sy = from.height / to.height;
+        const timing = { duration: 550, easing: "cubic-bezier(.2,.7,.2,1)", fill: "backwards" };
+
+        clueOverlay.animate(
+          { backgroundColor: ["rgba(2,4,12,0)", "rgba(2,4,12,1)"] },
+          { duration: 350, easing: "ease-out", fill: "backwards" }
+        );
+        view.animate(
+          {
+            transform: [
+              `perspective(1400px) translate(${dx}px, ${dy}px) scale(${sx}, ${sy}) rotateY(-90deg)`,
+              "perspective(1400px) translate(0, 0) scale(1, 1) rotateY(0deg)"
+            ]
+          },
+          timing
+        );
+        Array.from(view.children).forEach(child => {
+          child.animate(
+            { opacity: [0, 1] },
+            { duration: 250, delay: 300, easing: "ease-out", fill: "backwards" }
+          );
+        });
+      }
+
+      let dailyDoubleGlow = null;
+
+      function endDailyDouble() {
+        if (dailyDoubleGlow) {
+          dailyDoubleGlow.cancel();
+          dailyDoubleGlow = null;
+        }
+        const view = clueOverlay.querySelector(".clue-view");
+        view.classList.remove("daily-double");
+        view.querySelectorAll(".dd-burst").forEach(node => node.remove());
+      }
+
+      function playDailyDouble() {
+        const view = clueOverlay.querySelector(".clue-view");
+        const text = document.getElementById("clueQuestion");
+        view.classList.add("daily-double");
+
+        if (!text.animate || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+        const start = 450;
+
+        text.animate(
+          [
+            { transform: "scale(4) rotate(-14deg)", opacity: 0 },
+            { transform: "scale(.88) rotate(3deg)", opacity: 1, offset: .55 },
+            { transform: "scale(1.1) rotate(-2deg)", offset: .78 },
+            { transform: "scale(1) rotate(0deg)", opacity: 1 }
+          ],
+          { duration: 750, delay: start, easing: "cubic-bezier(.2,.8,.3,1)", fill: "backwards" }
+        );
+
+        dailyDoubleGlow = text.animate(
+          [
+            { textShadow: "4px 4px 0 rgba(0,0,0,.85), 0 0 6px rgba(255,204,0,.2)" },
+            { textShadow: "4px 4px 0 rgba(0,0,0,.85), 0 0 26px rgba(255,204,0,.95), 0 0 60px rgba(255,140,0,.6)" }
+          ],
+          { duration: 700, delay: start + 750, direction: "alternate", iterations: Infinity, easing: "ease-in-out" }
+        );
+
+        const burst = document.createElement("div");
+        burst.className = "dd-burst";
+        view.appendChild(burst);
+
+        const glyphs = ["★", "✦", "●", "★"];
+        const colors = ["#ffcc00", "#ffffff", "#ff9d00", "#ffe680"];
+        let remaining = 32;
+
+        for (let i = 0; i < 32; i++) {
+          const particle = document.createElement("span");
+          particle.className = "dd-particle";
+          particle.textContent = glyphs[i % glyphs.length];
+          particle.style.color = colors[i % colors.length];
+          particle.style.fontSize = `${14 + Math.random() * 22}px`;
+          burst.appendChild(particle);
+
+          const angle = (Math.PI * 2 * i) / 32 + Math.random() * .4;
+          const distance = 160 + Math.random() * 280;
+          const dx = Math.cos(angle) * distance;
+          const dy = Math.sin(angle) * distance * .7;
+          const spin = (Math.random() - .5) * 720;
+
+          const animation = particle.animate(
+            [
+              { transform: "translate(-50%, -50%) scale(.2) rotate(0deg)", opacity: 1 },
+              { transform: `translate(calc(-50% + ${dx * .7}px), calc(-50% + ${dy * .7}px)) scale(1.1) rotate(${spin * .6}deg)`, opacity: 1, offset: .6 },
+              { transform: `translate(calc(-50% + ${dx}px), calc(-50% + ${dy + 40}px)) scale(.5) rotate(${spin}deg)`, opacity: 0 }
+            ],
+            { duration: 900 + Math.random() * 600, delay: start + 250 + Math.random() * 150, easing: "cubic-bezier(.1,.7,.3,1)", fill: "backwards" }
+          );
+          animation.onfinish = () => {
+            particle.remove();
+            if (--remaining === 0) burst.remove();
+          };
+        }
+      }
+
+      function openClue(categoryIndex, clueIndex, originEl = null) {
+        endDailyDouble();
         active = { type: "clue", categoryIndex, clueIndex };
         const category = game.categories[categoryIndex];
         const clue = category.clues[clueIndex];
@@ -776,6 +1200,12 @@
         revealBtn.classList.remove("hidden");
         revealBtn.textContent = active.dailyDoublePending ? "Reveal Clue" : "Reveal Answer";
         clueOverlay.classList.remove("hidden");
+        animateClueIn(originEl);
+        sound.whoosh();
+        if (active.dailyDoublePending) {
+          playDailyDouble();
+          sound.dailyDouble();
+        }
         revealBtn.focus();
       }
 
@@ -799,6 +1229,9 @@
         revealBtn.classList.toggle("hidden", isResponseStage);
         revealBtn.textContent = isCategoryStage ? "Reveal Clue" : "Reveal Response";
 
+        if (finalJeopardy.stage === "clue") sound.startThink();
+        else sound.stopThink();
+
         if (isResponseStage) {
           closeClueBtn.focus();
         } else {
@@ -813,6 +1246,8 @@
         active = { type: "finalJeopardy" };
         clueOverlay.classList.remove("hidden");
         renderFinalJeopardyOverlay();
+        animateClueIn(finalJeopardyBtn);
+        sound.whoosh();
       }
 
       function closeClue() {
@@ -829,6 +1264,8 @@
 
         saveGame();
         active = null;
+        endDailyDouble();
+        sound.stopThink();
         clueOverlay.classList.add("hidden");
         renderBoard();
 
@@ -1042,6 +1479,13 @@
         renderFinalJeopardyEditor();
       }
 
+      const soundBtn = document.getElementById("soundBtn");
+      soundBtn.setAttribute("aria-pressed", String(sound.isMuted()));
+      soundBtn.addEventListener("click", () => {
+        sound.setMuted(!sound.isMuted());
+        soundBtn.setAttribute("aria-pressed", String(sound.isMuted()));
+      });
+
       document.getElementById("configureBtn").addEventListener("click", () => {
         boardWrap.classList.add("hidden");
         document.getElementById("configureBtn").classList.add("hidden");
@@ -1081,18 +1525,23 @@
             : "response";
           saveGame();
           renderFinalJeopardyOverlay();
+          if (game.finalJeopardy.stage === "response") sound.chime();
+          else sound.blip();
           return;
         }
 
         if (active?.type === "clue" && active.dailyDoublePending) {
           const clue = game.categories[active.categoryIndex].clues[active.clueIndex];
           active.dailyDoublePending = false;
+          endDailyDouble();
           document.getElementById("clueQuestion").textContent = clue.question;
           document.getElementById("clueValue").textContent = money(clue.value);
           revealBtn.textContent = "Reveal Answer";
+          sound.blip();
           return;
         }
 
+        sound.chime();
         answerBox.classList.remove("hidden");
         revealBtn.classList.add("hidden");
       });

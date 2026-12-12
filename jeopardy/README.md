@@ -18,6 +18,10 @@ This is a static site and can be hosted on GitHub Pages, Netlify, Vercel, S3, or
 - JSON file download
 - Used-clue tracking
 - Per-tile reset button for restoring an answered clue
+- Synthesized sound effects (tile whoosh, Daily Double fanfare, answer chime, Final Jeopardy think loop) with a mute button that is remembered in the browser
+- 3D flip animation when a clue opens (skipped when the system asks for reduced motion)
+- Board scales to fit the window, with the Final Jeopardy bar always visible
+- Floating gear icon in the bottom-right corner opens the configuration screen
 - Optional Final Jeopardy category, clue, and correct response
 - Saved Final Jeopardy reveal progress
 

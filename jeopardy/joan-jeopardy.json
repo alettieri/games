@@ -1,0 +1,330 @@
+{
+  "categories": [
+    {
+      "name": "Joan's Favorites",
+      "clues": [
+        {
+          "value": 100,
+          "question": "Joan's go-to snack pops when the water inside each kernel turns to steam, and it's a must at the movies.",
+          "answer": "What is popcorn?",
+          "used": false
+        },
+        {
+          "value": 200,
+          "question": "Joan's favorite flower, in her favorite color, is the most popular gift on Valentine's Day.",
+          "answer": "What is a red rose?",
+          "used": false
+        },
+        {
+          "value": 300,
+          "question": "Joan's favorite ice cream flavor mixes a rich, buttery base with this nut, the same one baked into a classic Southern pie.",
+          "answer": "What is butter pecan?",
+          "used": false
+        },
+        {
+          "value": 400,
+          "question": "Joan's favorite dessert is this tangy pie, topped with a fluffy, golden-browned cloud of whipped egg whites.",
+          "answer": "What is lemon meringue pie?",
+          "used": false
+        },
+        {
+          "value": 500,
+          "question": "Joan's favorite song is this 1970 Simon & Garfunkel hit. It won Grammys for both Record and Song of the Year.",
+          "answer": "What is \"Bridge Over Troubled Water\"?",
+          "used": false
+        },
+        {
+          "value": 600,
+          "question": "Joan's big-screen crush was this blue-eyed star of The Hustler and Cool Hand Luke. He later started a salad dressing company that gives all its profits to charity.",
+          "answer": "Who is Paul Newman?",
+          "used": false
+        },
+        {
+          "value": 700,
+          "question": "Joan's favorite movie is this 1992 drama. Al Pacino plays a blind retired Army officer who dances a tango and shouts \"Hoo-ah!\", and the role won him his only Oscar.",
+          "answer": "What is Scent of a Woman?",
+          "used": false
+        },
+        {
+          "value": 800,
+          "question": "Like Joan and Duane, Joan's big-screen crush stayed married for 50 years, to this Oscar-winning actress whose first name is almost the same as Joan's.",
+          "answer": "Who is Joanne Woodward?",
+          "used": false
+        }
+      ]
+    },
+    {
+      "name": "Places from Joan's Life",
+      "clues": [
+        {
+          "value": 100,
+          "question": "Joan and Duane drove across this \"Emerald Isle,\" with Duane at the wheel on the left side of the road and Joan gasping in the passenger seat.",
+          "answer": "What is Ireland?",
+          "used": false
+        },
+        {
+          "value": 200,
+          "question": "Joan volunteered with VISTA in this Grand Canyon State, where the saguaro cactus blossom is the official state flower.",
+          "answer": "What is Arizona?",
+          "used": false
+        },
+        {
+          "value": 300,
+          "question": "Joan and Duane cruised to this state, which the U.S. bought from Russia in 1867 for about two cents an acre.",
+          "answer": "What is Alaska?",
+          "used": false
+        },
+        {
+          "value": 400,
+          "question": "Joan and Duane toured the castles of this country, including Windsor, the oldest and largest castle in the world that people still live in.",
+          "answer": "What is England?",
+          "used": false
+        },
+        {
+          "value": 500,
+          "question": "Joan once lived in this historic, tree-lined Boston neighborhood, called \"JP\" by locals and home to the Arnold Arboretum and Jamaica Pond.",
+          "answer": "What is Jamaica Plain?",
+          "used": false
+        },
+        {
+          "value": 600,
+          "question": "Joan held on for dear life, terrified, while the rest of the family whitewater rafted down this longest river in California, which flows from near Mount Shasta to San Francisco Bay.",
+          "answer": "What is the Sacramento River? (confirm)",
+          "used": false
+        },
+        {
+          "value": 700,
+          "question": "Named for the mother of Jesus, this parish in Massillon, Ohio was both Joan's childhood church and her elementary school.",
+          "answer": "What is St. Mary's?",
+          "used": false
+        },
+        {
+          "value": 800,
+          "question": "Named for a young Roman martyr who is the patron saint of girls, this Concord, California parish is Joan's spiritual home today.",
+          "answer": "What is St. Agnes?",
+          "used": false
+        }
+      ]
+    },
+    {
+      "name": "Ohio State Trivia",
+      "clues": [
+        {
+          "value": 100,
+          "question": "Joan and Duane met, and later married in the campus gardens, at Ohio State, which sits in this Ohio capital city.",
+          "answer": "What is Columbus?",
+          "used": false
+        },
+        {
+          "value": 200,
+          "question": "These are the two official school colors of The Ohio State University.",
+          "answer": "What are scarlet and gray?",
+          "used": false
+        },
+        {
+          "value": 300,
+          "question": "Joan was a nurse at Ohio State when she met Duane. The school's mascot, a nut-headed fellow, goes by this alliterative name.",
+          "answer": "Who is Brutus Buckeye?",
+          "used": false
+        },
+        {
+          "value": 400,
+          "question": "Between the third and fourth quarters at Ohio Stadium, fans spell out this four-letter word with their arms while the band plays \"Hang On Sloopy.\"",
+          "answer": "What is O-H-I-O?",
+          "used": false
+        },
+        {
+          "value": 500,
+          "question": "At halftime, the Ohio State marching band spells \"Ohio\" in cursive, ending when a sousaphone player takes this famous final spot.",
+          "answer": "What is dotting the \"i\"?",
+          "used": false,
+          "dailyDouble": true
+        },
+        {
+          "value": 600,
+          "question": "This nickname for Ohio Stadium comes from its curved, double-decked shape.",
+          "answer": "What is the Horseshoe (or \"the Shoe\")?",
+          "used": false
+        },
+        {
+          "value": 700,
+          "question": "This legendary Ohio State football coach won five national championships between 1951 and 1978, and famously refused to buy gas in Michigan.",
+          "answer": "Who is Woody Hayes?",
+          "used": false
+        },
+        {
+          "value": 800,
+          "question": "Ohio State's current star running back shares his name with this two-sport legend, who won the 1985 Heisman Trophy at Auburn, played for the Raiders and the Royals, and starred in Nike's \"___ Knows\" ads.",
+          "answer": "Who is Bo Jackson?",
+          "used": false
+        }
+      ]
+    },
+    {
+      "name": "Nurse Joan",
+      "clues": [
+        {
+          "value": 100,
+          "question": "A nurse checks this vital sign with a cuff wrapped around your upper arm.",
+          "answer": "What is blood pressure?",
+          "used": false
+        },
+        {
+          "value": 200,
+          "question": "Nurses use this instrument, invented in 1816, to listen to a patient's heart and lungs.",
+          "answer": "What is a stethoscope?",
+          "used": false
+        },
+        {
+          "value": 300,
+          "question": "Known as \"The Lady with the Lamp,\" this British nurse is considered the founder of modern nursing.",
+          "answer": "Who is Florence Nightingale?",
+          "used": false
+        },
+        {
+          "value": 400,
+          "question": "Joan spent her career caring for patients with challenges in this kind of health, which gets its own awareness month every May.",
+          "answer": "What is mental health?",
+          "used": false
+        },
+        {
+          "value": 500,
+          "question": "Joan was the only Nurse Liaison in Ventura County. \"Liaison,\" a word for a go-between, comes from this language, as do \"rendezvous\" and \"RSVP.\"",
+          "answer": "What is French?",
+          "used": false
+        },
+        {
+          "value": 600,
+          "question": "Before nursing, Joan served in VISTA. President Johnson's War on Poverty created the program in 1964 as a version of this international volunteer corps for use at home.",
+          "answer": "What is the Peace Corps?",
+          "used": false
+        },
+        {
+          "value": 700,
+          "question": "Called the \"universal donor,\" people with this blood type can give red blood cells to almost anyone in an emergency.",
+          "answer": "What is O-negative?",
+          "used": false
+        },
+        {
+          "value": 800,
+          "question": "In 1973, Nurse Joan gave a young PhD student a shot in this muscle, the largest in the human body. He asked her out on the spot.",
+          "answer": "What is the gluteus maximus?",
+          "used": false
+        }
+      ]
+    },
+    {
+      "name": "The Fabulous 1940s",
+      "clues": [
+        {
+          "value": 100,
+          "question": "In this 1940 Disney movie, a wooden puppet's nose grows every time he tells a lie.",
+          "answer": "What is Pinocchio?",
+          "used": false
+        },
+        {
+          "value": 200,
+          "question": "A naval engineer invented this springy metal toy by accident in 1943. It can \"walk\" down a flight of stairs by itself.",
+          "answer": "What is a Slinky?",
+          "used": false
+        },
+        {
+          "value": 300,
+          "question": "In 1941, this Disney baby elephant discovered he could fly with his oversized ears.",
+          "answer": "Who is Dumbo?",
+          "used": false
+        },
+        {
+          "value": 400,
+          "question": "First sold in 1941, these colorful candy-coated chocolates were packed in cardboard tubes for soldiers in World War II.",
+          "answer": "What are M&M's?",
+          "used": false
+        },
+        {
+          "value": 500,
+          "question": "In 1947, this Brooklyn Dodgers player broke Major League Baseball's color barrier.",
+          "answer": "Who is Jackie Robinson?",
+          "used": false,
+          "dailyDouble": true
+        },
+        {
+          "value": 600,
+          "question": "This carrot-munching rabbit first appeared in the 1940 cartoon A Wild Hare, asking, \"Eh, what's up, Doc?\"",
+          "answer": "Who is Bugs Bunny?",
+          "used": false
+        },
+        {
+          "value": 700,
+          "question": "In 1946, the year Joan was born, this Christmas movie starring Jimmy Stewart and Donna Reed first hit theaters.",
+          "answer": "What is It's a Wonderful Life?",
+          "used": false
+        },
+        {
+          "value": 800,
+          "question": "Finished in South Dakota in 1941, this mountainside sculpture shows the faces of four U.S. presidents.",
+          "answer": "What is Mount Rushmore?",
+          "used": false
+        }
+      ]
+    },
+    {
+      "name": "All About 80",
+      "clues": [
+        {
+          "value": 100,
+          "question": "Released in 1980, this hungry yellow arcade hero gobbles dots while running from ghosts.",
+          "answer": "Who is Pac-Man?",
+          "used": false
+        },
+        {
+          "value": 200,
+          "question": "In Jules Verne's adventure novel, Phileas Fogg bets he can travel around the world in 80 of these.",
+          "answer": "What are days?",
+          "used": false
+        },
+        {
+          "value": 300,
+          "question": "In 1980, 3M launched these little sticky squares of yellow paper across the U.S. They're now found on fridges and desks everywhere.",
+          "answer": "What are Post-it Notes?",
+          "used": false
+        },
+        {
+          "value": 400,
+          "question": "If it takes one second to light each of Joan's 80 birthday candles, lighting them all takes one minute and this many seconds.",
+          "answer": "What is 20 seconds?",
+          "used": false
+        },
+        {
+          "value": 500,
+          "question": "Also turning 80 in 2026, this one-named \"Goddess of Pop\" won an Oscar for Moonstruck.",
+          "answer": "Who is Cher?",
+          "used": false
+        },
+        {
+          "value": 600,
+          "question": "Atomic number 80 on the periodic table belongs to this silvery liquid metal, once used in thermometers.",
+          "answer": "What is mercury?",
+          "used": false
+        },
+        {
+          "value": 700,
+          "question": "Also turning 80 in 2026, this two-time Oscar winner first took off on TV as The Flying Nun.",
+          "answer": "Who is Sally Field?",
+          "used": false
+        },
+        {
+          "value": 800,
+          "question": "In Roman numerals, 80 is written as an \"L\" followed by three of this letter.",
+          "answer": "What is X? (LXXX)",
+          "used": false
+        }
+      ]
+    }
+  ],
+  "finalJeopardy": {
+    "category": "Milestone Years",
+    "question": "Joan was born in 1946. She married Duane in 1976, the year of America's Bicentennial. In 2026, as Joan turns 80 and the couple celebrates 50 years together, the nation marks this anniversary.",
+    "answer": "What is the 250th anniversary (the Semiquincentennial)? Accept any answer that says 250 years.",
+    "stage": "category"
+  }
+}
